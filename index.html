@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SAIFUL VOX | VIP Caller</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Syncopate:wght@700&family=Outfit:wght@300;900&display=swap');
+        body { background: #050505; color: #fff; font-family: 'Outfit', sans-serif; height: 100vh; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+        .glass { background: rgba(15, 15, 15, 0.8); backdrop-filter: blur(25px); border: 1px solid rgba(255, 255, 255, 0.1); box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5); }
+        .insta-gradient { background: linear-gradient(45deg, #f09433, #e6683c, #dc2743, #cc2366, #bc1888); }
+        .call-btn { background: #10b981; box-shadow: 0 0 20px rgba(16, 185, 129, 0.4); transition: 0.4s; }
+        .call-btn:hover { transform: scale(1.1); box-shadow: 0 0 40px rgba(16, 185, 129, 0.6); }
+        .end-btn { background: #ef4444; box-shadow: 0 0 20px rgba(239, 68, 68, 0.4); }
+        .dial-pad button { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.05); transition: 0.2s; }
+        .dial-pad button:active { background: rgba(255,255,255,0.1); transform: scale(0.9); }
+        .pulse { animation: pulse-green 2s infinite; }
+        @keyframes pulse-green { 0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); } 70% { box-shadow: 0 0 0 15px rgba(16, 185, 129, 0); } 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); } }
+    </style>
+</head>
+<body>
+
+    <div class="glass max-w-sm w-full p-10 rounded-[3.5rem] relative">
+        <div class="text-center mb-10">
+            <h1 style="font-family: 'Syncopate';" class="text-2xl font-bold tracking-tighter italic">
+                SAIFUL <span class="text-pink-500">VOX</span>
+            </h1>
+            <p id="status" class="text-[9px] tracking-[5px] text-gray-500 uppercase font-bold mt-2">Ready to Connect</p>
+        </div>
+
+        <div class="text-center mb-8">
+            <input id="numDisplay" type="text" value="+8801854121754" 
+                   class="w-full bg-transparent text-3xl font-black text-center outline-none tracking-widest text-white">
+            <div id="timer" class="text-green-500 text-sm mt-2 hidden font-mono">00:00</div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-4 dial-pad mb-10">
+            <button onclick="press('1')" class="h-16 w-16 rounded-full mx-auto flex items-center justify-center text-xl font-bold">1</button>
+            <button onclick="press('2')" class="h-16 w-16 rounded-full mx-auto flex items-center justify-center text-xl font-bold">2</button>
+            <button onclick="press('3')" class="h-16 w-16 rounded-full mx-auto flex items-center justify-center text-xl font-bold">3</button>
+            <button onclick="press('4')" class="h-16 w-16 rounded-full mx-auto flex items-center justify-center text-xl font-bold">4</button>
+            <button onclick="press('5')" class="h-16 w-16 rounded-full mx-auto flex items-center justify-center text-xl font-bold">5</button>
+            <button onclick="press('6')" class="h-16 w-16 rounded-full mx-auto flex items-center justify-center text-xl font-bold">6</button>
+            <button onclick="press('7')" class="h-16 w-16 rounded-full mx-auto flex items-center justify-center text-xl font-bold">7</button>
+            <button onclick="press('8')" class="h-16 w-16 rounded-full mx-auto flex items-center justify-center text-xl font-bold">8</button>
+            <button onclick="press('9')" class="h-16 w-16 rounded-full mx-auto flex items-center justify-center text-xl font-bold">9</button>
+            <button onclick="press('*')" class="h-16 w-16 rounded-full mx-auto flex items-center justify-center text-xl font-bold">*</button>
+            <button onclick="press('0')" class="h-16 w-16 rounded-full mx-auto flex items-center justify-center text-xl font-bold">0</button>
+            <button onclick="press('#')" class="h-16 w-16 rounded-full mx-auto flex items-center justify-center text-xl font-bold">#</button>
+        </div>
+
+        <div class="flex justify-center gap-6">
+            <button id="callBtn" onclick="startProcess()" class="call-btn h-20 w-20 rounded-full flex items-center justify-center text-3xl text-white">
+                <i class="fas fa-phone"></i>
+            </button>
+            <button id="hangupBtn" onclick="endCall()" class="end-btn h-20 w-20 rounded-full hidden items-center justify-center text-3xl text-white">
+                <i class="fas fa-phone-slash"></i>
+            </button>
+        </div>
+
+        <div class="mt-10 pt-6 border-t border-white/5 text-center">
+            <div class="flex justify-center gap-6 text-gray-500 mb-4">
+                <a href="https://t.me/saifulnm" target="_blank" class="hover:text-sky-400"><i class="fab fa-telegram"></i></a>
+                <a href="https://github.com/saiful167" target="_blank" class="hover:text-white"><i class="fab fa-github"></i></a>
+                <a href="mailto:saifulsajedul@gmail.com" class="hover:text-red-500"><i class="fas fa-envelope"></i></a>
+            </div>
+            <p class="text-[8px] text-gray-700 tracking-widest uppercase font-mono">Discord: keretoi12_62766</p>
+        </div>
+    </div>
+
+    <script>
+        let peerConnection;
+        let callID = "";
+        let pingInterval;
+
+        function press(n) { document.getElementById('numDisplay').value += n; }
+
+        async function startProcess() {
+            const phone = document.getElementById('numDisplay').value;
+            const status = document.getElementById('status');
+            
+            status.innerText = "Requesting Call...";
+            document.getElementById('callBtn').classList.add('pulse');
+
+            try {
+                // Step 1: Request Call ID (Using AllOrigins proxy to avoid CORS)
+                const proxy = "https://api.allorigins.win/raw?url=";
+                const reqUrl = `https://ievaphone.com/webRtc/requestCall?phone=${phone}&domain=IEVAPHONE&paidCall=false&fgp=20297160f381c5f9ebe5098a5cc29908`;
+                
+                const response = await fetch(proxy + encodeURIComponent(reqUrl));
+                const data = await response.json();
+
+                if(data.errorCode === "success") {
+                    callID = data.callID;
+                    status.innerText = "Connecting WebRTC...";
+                    setupWebRTC();
+                } else {
+                    status.innerText = "Limit Reached!";
+                    document.getElementById('callBtn').classList.remove('pulse');
+                }
+            } catch (err) {
+                status.innerText = "Error!";
+                console.error(err);
+            }
+        }
+
+        async function setupWebRTC() {
+            // Step 2: Access Microphone
+            const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+            
+            peerConnection = new RTCPeerConnection({
+                iceServers: [{ urls: "stun:stun.l.google.com:19302" }]
+            });
+
+            stream.getTracks().forEach(track => peerConnection.addTrack(track, stream));
+
+            // Create Offer (SDP)
+            const offer = await peerConnection.createOffer();
+            await peerConnection.setLocalDescription(offer);
+
+            // Step 3: Send doCall with SDP
+            const doCallUrl = `https://ievaphone.com/webRtc/doCall`;
+            const sdpData = `sdp=${encodeURIComponent(offer.sdp)}&callId=${callID}`;
+
+            await fetch("https://api.allorigins.win/raw?url=" + encodeURIComponent(doCallUrl), {
+                method: "POST",
+                headers: { "Content-Type": "application/x-www-form-urlencoded" },
+                body: sdpData
+            });
+
+            // UI Updates
+            document.getElementById('callBtn').classList.add('hidden');
+            document.getElementById('hangupBtn').classList.replace('hidden', 'flex');
+            document.getElementById('status').innerText = "Call in Progress...";
+            document.getElementById('timer').classList.remove('hidden');
+
+            // Step 4: Start Pinging to keep alive
+            startPing();
+        }
+
+        function startPing() {
+            pingInterval = setInterval(async () => {
+                if(callID) {
+                    const pingUrl = `https://ievaphone.com/webRtc/ping?talking=true&callId=${callID}`;
+                    await fetch("https://api.allorigins.win/raw?url=" + encodeURIComponent(pingUrl));
+                }
+            }, 5000);
+        }
+
+        function endCall() {
+            if(peerConnection) peerConnection.close();
+            clearInterval(pingInterval);
+            location.reload();
+        }
+    </script>
+</body>
+</html>
+
